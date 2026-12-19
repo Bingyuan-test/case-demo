@@ -66,8 +66,28 @@ git push -u origin main
 | API Key 泄露 | 前端字符串人人可读 | 密钥放后端代理 |
 | 私有仓库打不开 | 免费版要求公开仓库 | 用公开仓库或升级 Pro |
 
+## 首次部署会遇到三个"隐藏关卡"（本次实战踩过并已解决）
+
+1. **Pages 站点未创建**：第一次跑 workflow 在 `Configure Pages` 报 `Get Pages site failed ... Not Found`。
+   解决：`configure-pages@v5` 加 `with: enablement: true`；若 token 权限不足（报 `Resource not accessible by integration`），
+   用有 `repo` scope 的账号 token 调一次 API 建站点：
+   `gh api -X POST repos/<用户>/<仓库>/pages -f build_type=workflow`
+   站点只需建一次，之后 workflow 就能正常发布。
+2. **Windows 推送报 `CRYPT_E_REVOCATION_OFFLINE`**：git 的 schannel 吊销服务器连不上。
+   解决：`git config --global http.schannelCheckRevoke false`（TLS 仍加密）。
+3. **推送弹登录框失败 / `could not read Username`**：让 gh 接管 git 凭证助手即可：
+   `gh auth setup-git`。
+
+## 已验证的线上结果
+
+- 仓库：https://github.com/Bingyuan-test/case-demo
+- 固定链接：**https://bingyuan-test.github.io/case-demo/**（HTTP 200，HTTPS 强制开启）
+- 部署：Deploy Pages 工作流 `completed / success`，约 24 秒
+
 ## 工作流版本说明
 
 `deploy.yml` 中的 Action 版本经 2026-12 GitHub 官方文档核实：
 
 `checkout@v6` → `configure-pages@v5` → `upload-pages-artifact@v4` → `deploy-pages@v4`
+
+其中 `configure-pages@v5` 已加 `enablement: true`，用于首次自动建站点。
