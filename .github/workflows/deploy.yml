@@ -1,0 +1,42 @@
+# 部署工作流：push 到 main 后自动发布到 GitHub Pages
+# 对应 PPT《实践 02：一份可复用的部署工作流》
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 允许在 Actions 页面手动触发
+
+# 三项权限缺一不可：contents 读源码、pages 写部署、id-token 换 OIDC 令牌
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 并发保护：同一分支连续 push 时不互相覆盖，但也不排队堆积
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # environment 会生成 P10 那张带 Page URL 的部署卡片
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: . # 纯静态站点，产物就是仓库根目录
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

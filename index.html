@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  即时案例交付 Demo 页面
+  对应分享 PPT《用 GitHub 网页交付即时案例》
+  改这个文件 → push → GitHub Actions 自动部署 → 拿到固定链接
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 案例速览 · 即时交付 Demo</title>
+  <style>
+    :root {
+      --accent: #175EEC;
+      --deep: #0A2659;
+      --body: #12377F;
+      --muted: #5B7099;
+      --line: #C9DCF5;
+      --soft: #E0ECFA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      color: var(--body);
+      background: linear-gradient(160deg, #f7fafd 0%, #eaf2fd 100%);
+      min-height: 100vh;
+      padding: 48px 20px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .badge {
+      display: inline-block; font-size: 13px; letter-spacing: 1px;
+      color: #fff; background: var(--accent); padding: 6px 14px;
+      border-radius: 20px; margin-bottom: 20px;
+    }
+    h1 { font-size: 40px; color: var(--deep); line-height: 1.25; margin-bottom: 12px; }
+    .sub { font-size: 18px; color: var(--muted); margin-bottom: 36px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+    .card {
+      flex: 1; min-width: 200px; background: #fff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(23,94,236,.06);
+    }
+    .card .num { font-size: 44px; color: var(--accent); font-weight: 700; }
+    .card .label { font-size: 15px; color: var(--muted); margin-top: 6px; }
+    .cases { display: grid; gap: 16px; }
+    .case {
+      background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 20px 24px;
+    }
+    .case h3 { font-size: 20px; margin-bottom: 8px; }
+    .case p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+    button {
+      margin-top: 28px; font-size: 17px; font-family: inherit; cursor: pointer;
+      color: #fff; background: var(--accent); border: none; border-radius: 8px;
+      padding: 12px 26px; transition: transform .15s, background .15s;
+    }
+    button:hover { background: #0036D8; transform: translateY(-2px); }
+    #msg { display: inline-block; margin-left: 14px; color: var(--accent); font-size: 16px; }
+    footer { margin-top: 48px; font-size: 13px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">PUBLISHED VIA GITHUB PAGES</span>
+    <h1>2026 案例速览</h1>
+    <p class="sub">一个页面，把三个案例讲清楚 —— 可点、可交互、可分享。<br>
+      这个页面本身，就是通过 push 自动发布上线的。</p>
+
+    <div class="stats">
+      <div class="card"><div class="num">03</div><div class="label">案例数</div></div>
+      <div class="card"><div class="num">1.2k</div><div class="label">累计浏览</div></div>
+      <div class="card"><div class="num" id="updated">今天</div><div class="label">最后更新</div></div>
+    </div>
+
+    <div class="cases">
+      <div class="case"><h3>01 · 上下文工程</h3>
+        <p>把需求、约束、示例一次性给清，让 AI 一次做对，而不是反复来回。</p></div>
+      <div class="case"><h3>02 · 即时交付</h3>
+        <p>改代码 → push → 固定链接，观众刷新即最新，分享后你不必在场。</p></div>
+      <div class="case"><h3>03 · 自动化工作流</h3>
+        <p>一份 deploy.yml 固化流程，权限、并发、环境一次配置，长期复用。</p></div>
+    </div>
+
+    <!-- 演示用的交互按钮：对应 PPT 演示脚本第 01 步「改案例」 -->
+    <button onclick="document.getElementById('msg').textContent='✓ 这是改动后 push 上线的效果'">
+      点我验证交付
+    </button>
+    <span id="msg"></span>
+
+    <footer>用 GitHub 网页交付即时案例 · 改这个文件并 push，约 60 秒后链接自动更新</footer>
+  </div>
+  <script>
+    // 显示构建日期：每次部署都会重新生成，证明内容确实更新了
+    document.getElementById('updated').textContent =
+      new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+  </script>
+</body>
+</html>
