@@ -35,6 +35,17 @@ jobs:
         with:
           enablement: true
 
+      # 自证步骤：把本次部署的真实信息写进页面，观众刷新即可看到
+      # 这些信息由服务端生成，不是浏览器本地时间，无法伪造
+      - name: Inject build info
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          INFO="构建 #${GITHUB_RUN_NUMBER}  ·  commit ${SHA}  ·  ${TIME}"
+          sed -i "s|__BUILD_INFO__|${INFO}|g" index.html
+          sed -i "s|__RUN_NUM__|${GITHUB_RUN_NUMBER}|g" index.html
+          echo "注入完成: ${INFO}"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:

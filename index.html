@@ -2,7 +2,10 @@
 <!--
   即时案例交付 Demo 页面
   对应分享 PPT《用 GitHub 网页交付即时案例》
+
   改这个文件 → push → GitHub Actions 自动部署 → 拿到固定链接
+  自证信息（构建号 / commit / 部署时间）由 .github/workflows/deploy.yml 在部署时注入，
+  不是浏览器本地生成，所以能真实证明「这次页面是哪次提交、什么时候上线的」。
 -->
 <html lang="zh-CN">
 <head>
@@ -30,17 +33,40 @@
     .badge {
       display: inline-block; font-size: 13px; letter-spacing: 1px;
       color: #fff; background: var(--accent); padding: 6px 14px;
-      border-radius: 20px; margin-bottom: 20px;
+      border-radius: 20px; margin-bottom: 14px;
+    }
+    /* 自证条：由 Actions 注入真实构建信息，本地预览时显示占位提示 */
+    .build-bar {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--deep); color: #8FBDF5;
+      font-family: Consolas, "Courier New", monospace; font-size: 13px;
+      padding: 9px 16px; border-radius: 6px; margin-bottom: 22px;
+    }
+    .build-bar .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #37C871; box-shadow: 0 0 0 3px rgba(55,200,113,.18);
     }
     h1 { font-size: 40px; color: var(--deep); line-height: 1.25; margin-bottom: 12px; }
-    .sub { font-size: 18px; color: var(--muted); margin-bottom: 36px; }
-    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+    .sub { font-size: 18px; color: var(--muted); margin-bottom: 30px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
     .card {
       flex: 1; min-width: 200px; background: #fff; border: 1px solid var(--line);
       border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(23,94,236,.06);
     }
     .card .num { font-size: 44px; color: var(--accent); font-weight: 700; }
     .card .label { font-size: 15px; color: var(--muted); margin-top: 6px; }
+    /* 现场 live 标记：改这行 → push → 观众刷新即可看到变化 */
+    .live-note {
+      margin: 0 0 26px; padding: 18px 22px;
+      border: 2px dashed var(--accent); border-radius: 10px;
+      background: rgba(23,94,236,.06);
+      font-size: 21px; font-weight: bold; color: var(--deep);
+    }
+    .live-note .tag {
+      display: inline-block; font-size: 12px; font-weight: normal;
+      color: #fff; background: var(--accent); border-radius: 4px;
+      padding: 2px 8px; margin-right: 10px; vertical-align: 3px;
+    }
     .cases { display: grid; gap: 16px; }
     .case {
       background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent);
@@ -61,6 +87,10 @@
 <body>
   <div class="wrap">
     <span class="badge">PUBLISHED VIA GITHUB PAGES</span>
+
+    <!-- 自证条：部署时由 Actions 注入 __BUILD_INFO__ 占位符 -->
+    <div class="build-bar"><span class="dot"></span><span id="build-info">__BUILD_INFO__</span></div>
+
     <h1>2026 案例速览</h1>
     <p class="sub">一个页面，把三个案例讲清楚 —— 可点、可交互、可分享。<br>
       这个页面本身，就是通过 push 自动发布上线的。</p>
@@ -68,8 +98,11 @@
     <div class="stats">
       <div class="card"><div class="num">03</div><div class="label">案例数</div></div>
       <div class="card"><div class="num">1.2k</div><div class="label">累计浏览</div></div>
-      <div class="card"><div class="num" id="updated">今天</div><div class="label">最后更新</div></div>
+      <div class="card"><div class="num" id="run-num">__RUN_NUM__</div><div class="label">自动部署次数</div></div>
     </div>
+
+    <!-- 现场 live 标记：演示时改这一行 → push → 刷新页面即可看到变化 -->
+    <div class="live-note" id="live-note"><span class="tag">现场改动</span>改代码 → push → 这行字就变了</div>
 
     <div class="cases">
       <div class="case"><h3>01 · 上下文工程</h3>
@@ -80,18 +113,20 @@
         <p>一份 deploy.yml 固化流程，权限、并发、环境一次配置，长期复用。</p></div>
     </div>
 
-    <!-- 演示用的交互按钮：对应 PPT 演示脚本第 01 步「改案例」 -->
+    <!-- 交互按钮：证明页面是"活的"，截图做不到 -->
     <button onclick="document.getElementById('msg').textContent='✓ 这是改动后 push 上线的效果'">
       点我验证交付
     </button>
     <span id="msg"></span>
 
-    <footer>用 GitHub 网页交付即时案例 · 改这个文件并 push，约 60 秒后链接自动更新</footer>
+    <footer>用 GitHub 网页交付即时案例 · 改这个文件并 push，约 40 秒后链接自动更新</footer>
   </div>
   <script>
-    // 显示构建日期：每次部署都会重新生成，证明内容确实更新了
-    document.getElementById('updated').textContent =
-      new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+    // 本地预览时占位符不会被注入，给出明确提示；线上显示的是 Actions 注入的真实信息
+    ['build-info', 'run-num'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.textContent.indexOf('__') >= 0) el.textContent = '本地预览 · 尚未部署';
+    });
   </script>
 </body>
 </html>
