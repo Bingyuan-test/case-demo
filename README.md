@@ -3,11 +3,30 @@
 这是分享《用 GitHub 网页交付即时案例》的配套实操仓库原型。
 里面就是 PPT 演示用的两个核心文件：`index.html`（案例页）和 `.github/workflows/deploy.yml`（部署工作流）。
 
+## 现场演示动线（约 1 分钟，照着走即可）
+
+演示目标：让观众亲眼看到「改动 → 推送 → 固定链接实时更新」，而不是看静态截图。
+
+| 步骤 | 动作 | 观众会看到 | 话术要点 |
+| --- | --- | --- | --- |
+| 1 | 打开 https://bingyuan-test.github.io/case-demo/ | 页面顶部**自证条**：`构建 #8 · commit d13e02e · 部署时间` | "这行不是浏览器生成的，是 Actions 部署时写进去的——证明这个页面是哪次提交、什么时候上线的" |
+| 2 | 点页面上的「点我验证交付」按钮 | 提示文字出现 | "这是活的页面，截图做不到" |
+| 3 | 终端跑 `./demo-live.sh "现场演示 <当前时间>"`（Windows 用 `demo-live.bat "..."`） | 一条命令完成改文案 → commit → push | "我只改了一行字，推送触发自动部署" |
+| 4 | 等约 40 秒，刷新同一个链接 | 虚线框文案变成你刚输入的话；自证条构建号 +1、commit 换了 | "URL 没变，内容变了——这就是即时交付" |
+| 5 | 切到仓库 Actions 页 | 最新一条绿勾，约 20-40 秒 | "绿勾就是上线成功，红叉点进去看日志" |
+
+**自证条为什么可信**：`deploy.yml` 里的 `Inject build info` 步骤在部署时用
+`GITHUB_RUN_NUMBER` / `GITHUB_SHA` / `date -u` 把占位符替换成真实值，
+服务端注入、观众本地无法伪造。每次 push 都会变。
+
+**演示前检查**：① 页面能打开（HTTP 200）；② `gh auth status` 已登录；
+③ 本地仓库 `git status` 干净。若现场网络不佳，第 3 步可改为在网页直接编辑 `index.html` 后 Commit。
+
 ## 环境前提
 
 - 已安装 Git（本机 `git version 2.55.0` ✓）
 - 一个 GitHub 账号
-- 安装并登录 GitHub CLI：`gh auth login`（本机未装 gh，也可全程在网页操作）
+- 已安装并登录 GitHub CLI：`gh auth status`（本机已登录 `Bingyuan-test`；若换机器需 `gh auth login`）
 
 ## 三步走：从本地到固定链接
 
@@ -82,12 +101,15 @@ git push -u origin main
 
 - 仓库：https://github.com/Bingyuan-test/case-demo
 - 固定链接：**https://bingyuan-test.github.io/case-demo/**（HTTP 200，HTTPS 强制开启）
-- 部署：Deploy Pages 工作流 `completed / success`，约 24 秒
+- 部署：Deploy Pages 工作流 `completed / success`，约 20-40 秒
+- **自证条**：已验证注入生效——线上显示 `构建 #8 · commit d13e02e · 2026-12-20 04:17:37 UTC`，无残留占位符
+- **live 闭环**：已实跑 `demo-live.sh` 验证——改文案 → push → 约 40 秒后线上文案真的变了、构建号 +1、commit 更新；随后已还原默认文案并再次部署成功
 
 ## 工作流版本说明
 
 `deploy.yml` 中的 Action 版本经 2026-12 GitHub 官方文档核实：
 
-`checkout@v6` → `configure-pages@v5` → `upload-pages-artifact@v4` → `deploy-pages@v4`
+`checkout@v6` → `configure-pages@v5` → **Inject build info（sed 注入自证信息）** → `upload-pages-artifact@v4` → `deploy-pages@v4`
 
-其中 `configure-pages@v5` 已加 `enablement: true`，用于首次自动建站点。
+其中 `configure-pages@v5` 已加 `enablement: true`，用于首次自动建站点；
+`Inject build info` 在上传前把 `__BUILD_INFO__` / `__RUN_NUM__` 占位符替换为真实构建号、commit 短码和 UTC 时间。
